@@ -4,7 +4,9 @@ CLEANFILES =
 
 AM_CPPFLAGS = -Wall
 
+if ENABLE_PROGRAMS
 bin_PROGRAMS = numactl numastat numademo migratepages migspeed memhog
+endif
 
 lib_LTLIBRARIES = libnuma.la
 
@@ -12,7 +14,10 @@ include_HEADERS = numa.h numacompat1.h numaif.h
 
 noinst_HEADERS = numaint.h util.h
 
-dist_man_MANS = move_pages.2 numa.3 numactl.8 numastat.8 migratepages.8 migspeed.8 memhog.8
+dist_man_MANS = move_pages.2 numa.3
+if ENABLE_PROGRAMS
+dist_man_MANS += numactl.8 numastat.8 migratepages.8 migspeed.8 memhog.8
+endif
 
 EXTRA_DIST = README.md INSTALL.md LICENSE.GPL2 LICENSE.LGPL2.1
 
@@ -145,19 +150,23 @@ test: all $(check_PROGRAMS) regress1 regress2 test_numademo
 TESTS_ENVIRONMENT = builddir='$(builddir)'; export builddir;
 
 TESTS = \
-	test/bind_range \
-	test/checkaffinity \
-	test/checktopology \
 	test/cpuless \
 	test/distance \
 	test/distance-dlopen \
 	test/move_pages \
 	test/negative-node \
 	test/nodemap \
+	test/tbitmap
+
+if ENABLE_PROGRAMS
+TESTS += \
+	test/bind_range \
+	test/checkaffinity \
+	test/checktopology \
 	test/numademo \
 	test/regress \
-	test/shm-range \
-	test/tbitmap
+	test/shm-range
+endif
 
 # These are known to be broken:
 #	test/prefered
