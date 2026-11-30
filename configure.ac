@@ -14,6 +14,12 @@ LT_INIT
 
 AC_PROG_CC
 
+AC_ARG_ENABLE([programs],
+	[AS_HELP_STRING([--disable-programs],
+		[do not build the numactl programs])],
+	[], [enable_programs=yes])
+AM_CONDITIONAL([ENABLE_PROGRAMS], [test x"${enable_programs}" = x"yes"])
+
 # Check for enabling LFS support
 AC_SYS_LARGEFILE
 
