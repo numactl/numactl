@@ -647,7 +647,7 @@ static int get_screen_width(void)
                 if (fs != NULL) {
                         char buf[72];
                         char *columns;
-                        columns = fgets(buf, sizeof(columns), fs);
+                        columns = fgets(buf, sizeof(buf), fs);
                         pclose(fs);
                         if (columns && strncmp(columns, "COLUMNS=", 8) == 0) {
                                 width = atoi(&columns[8]);
