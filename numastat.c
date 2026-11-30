@@ -1093,14 +1093,17 @@ static void show_process_info(void)
                                                 tmp_row = header_rows + pid_ix;
                                         }
                                         // Don't assume nodes are sequential or contiguous.
-                                        // Need to find correct tmp_col from node_ix_map
-                                        int i = 0;
-                                        while(node_ix_map[i++] != node_num)
-                                                ;
-                                        int tmp_col = header_cols + i - 1;
-                                        double_addto(&table, tmp_row, tmp_col, value);
+                                        // Need to find correct tmp_col from node_ix_map.
+                                        // A node that was not in the readdir in
+                                        // init_node_ix_map_and_header() has no column of
+                                        // its own, so count it in Total only.
+                                        int node_ix = node_number_to_ix(node_num);
+                                        if (node_ix >= 0) {
+                                                int tmp_col = header_cols + node_ix;
+                                                double_addto(&table, tmp_row, tmp_col, value);
+                                                double_addto(&table, total_row_ix, tmp_col, value);
+                                        }
                                         double_addto(&table, tmp_row, total_col_ix, value);
-                                        double_addto(&table, total_row_ix, tmp_col, value);
                                         double_addto(&table, total_row_ix, total_col_ix, value);
                                 }
                                 // Get next token on the line
