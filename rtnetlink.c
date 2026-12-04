@@ -19,17 +19,33 @@ hidden void *rta_put(struct nlmsghdr *m, int type, int len)
 	return RTA_DATA(rta);
 }
 
+/*
+ * Return the attributes of m one per call. nlmsg_len is kept as the space
+ * left from the returned attribute to the end of the message, so the first
+ * call has to drop the header that offset covers; bounding the walk with
+ * the whole nlmsg_len lets it run NLMSG_ALIGN(offset) bytes further than
+ * the reply, and past the caller's buffer once a reply fills it.
+ */
 hidden struct rtattr *rta_get(struct nlmsghdr *m, struct rtattr *p, int offset)
 {
 	struct rtattr *rta;
+	unsigned int skip, len;
+	void *base;
 
 	if (p) {
-		rta = RTA_NEXT(p, m->nlmsg_len);
-		if (!RTA_OK(rta, m->nlmsg_len))
-			return NULL;
+		skip = RTA_ALIGN(p->rta_len);
+		base = (void *)p;
 	} else {
-		rta = (void *)m + NLMSG_ALIGN(offset);
+		skip = NLMSG_ALIGN(offset);
+		base = (void *)m;
 	}
+	if (skip > m->nlmsg_len)
+		return NULL;
+	len = m->nlmsg_len - skip;
+	rta = base + skip;
+	if (!RTA_OK(rta, len))
+		return NULL;
+	m->nlmsg_len = len;
 	return rta;
 }
 
@@ -53,7 +69,7 @@ rta_put_address(struct nlmsghdr *msg, int type, struct sockaddr *adr)
 	return 0;
 }
 
-/* Assumes no truncation. Make the buffer large enough. */
+/* A reply that did not fit into buflen is rejected. */
 hidden int
 rtnetlink_request(struct nlmsghdr *msg, int buflen, struct sockaddr_nl *adr)
 {
@@ -78,6 +94,15 @@ rtnetlink_request(struct nlmsghdr *msg, int buflen, struct sockaddr_nl *adr)
 	errno = e;
 	if (n < 0)
 		return -1;
+	/*
+	 * recvfrom() drops whatever did not fit into buflen, but nlmsg_len
+	 * still describes the whole message the kernel sent, and the
+	 * attribute walk is bounded by it.
+	 */
+	if (n < (int)sizeof(*msg) || msg->nlmsg_len > (unsigned int)n) {
+		errno = EMSGSIZE;
+		return -1;
+	}
 	/* Assume we only get a single reply back. This is (hopefully?)
 	   safe because it's a single use socket. */
 	if (msg->nlmsg_type == NLMSG_ERROR) {
