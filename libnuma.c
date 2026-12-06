@@ -1548,7 +1548,14 @@ numa_node_to_cpus_v1(int node, unsigned long *buffer, int bufferlen)
 	memmove(buffer, mask, buflen_needed);
 
 	/* slightly racy, see above */
-	if (node_cpu_mask_v1[node]) {
+	if (mask == buffer) {
+		/*
+		 * malloc() failed above and we fell back to the caller's
+		 * buffer. It is not ours, so it must not be cached in
+		 * node_cpu_mask_v1[] (a later call would read it after the
+		 * caller freed it) or freed here (the caller frees it).
+		 */
+	} else if (node_cpu_mask_v1[node]) {
 		if (update) {
 			/*
 			 * There may be readers on node_cpu_mask_v1[], hence it can not
@@ -1557,7 +1564,7 @@ numa_node_to_cpus_v1(int node, unsigned long *buffer, int bufferlen)
 			memcpy(node_cpu_mask_v1[node], mask, buflen_needed);
 			free(mask);
 			mask = NULL;
-		} else if (mask != buffer)
+		} else
 			free(mask);
 	} else {
 		node_cpu_mask_v1[node] = mask;
