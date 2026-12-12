@@ -977,7 +977,7 @@ numa_tonodemask_memory_v1(void *mem, size_t size, const nodemask_t *mask)
 	struct bitmask bitmask;
 
 	bitmask.maskp = (unsigned long *)mask;
-	bitmask.size  = sizeof(nodemask_t);
+	bitmask.size  = sizeof(nodemask_t) * 8;
 	dombind(mem, size,  bind_policy, &bitmask);
 }
 
@@ -1044,7 +1044,7 @@ void *numa_alloc_interleaved_subset_v1(size_t size, const nodemask_t *mask)
 	if (mem == (char *)-1)
 		return NULL;
 	bitmask.maskp = (unsigned long *)mask;
-	bitmask.size  = sizeof(nodemask_t);
+	bitmask.size  = sizeof(nodemask_t) * 8;
 	mem = dombind_or_free(mem, size, MPOL_INTERLEAVE, &bitmask);
 	return mem;
 }
@@ -1239,7 +1239,7 @@ numa_set_membind_v1(const nodemask_t *mask)
 	struct bitmask bitmask;
 
 	bitmask.maskp = (unsigned long *)mask;
-	bitmask.size  = sizeof(nodemask_t);
+	bitmask.size  = sizeof(nodemask_t) * 8;
 	setpol(MPOL_BIND, &bitmask);
 }
 
@@ -2101,7 +2101,7 @@ void numa_bind_v1(const nodemask_t *nodemask)
 	struct bitmask bitmask;
 
 	bitmask.maskp = (unsigned long *)nodemask;
-	bitmask.size  = sizeof(nodemask_t);
+	bitmask.size  = sizeof(nodemask_t) * 8;
 	numa_run_on_node_mask_v2_int(&bitmask);
 	numa_set_membind_v2_int(&bitmask);
 }
