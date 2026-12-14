@@ -46,3 +46,37 @@ pagesize=$(getconf PAGESIZE)
 "$numactl" --length="$((2 * pagesize))" --offset="$pagesize" \
 	--file "$tmpdir/region" --touch
 test "$(wc -c < "$tmpdir/region")" -eq "$((3 * pagesize))"
+
+# shmat() maps the segment, not the segment plus the offset, so a range that
+# starts at --offset has to end inside the segment. Skipped where a segment
+# cannot be created.
+ftok=${builddir}/test/ftok
+
+segment_cleanup()
+{
+	if [ -x "$ftok" ] && [ -f "$tmpdir/key" ]; then
+		ipcrm -M "$("$ftok" "$tmpdir/key")" 2>/dev/null || true
+	fi
+}
+
+if "$numactl" --length="$((4 * pagesize))" --shm="$tmpdir/key" \
+		> "$tmpdir/output" 2>&1; then
+	trap 'segment_cleanup; rm -rf "$tmpdir"' 0
+
+	# Without --length the range is the remaining length from the offset,
+	# so touching it stays inside the four pages of the segment.
+	"$numactl" --offset="$pagesize" --shm="$tmpdir/key" --touch
+
+	# An explicit length has to fit from the offset as well.
+	status=0
+	"$numactl" --length="$((4 * pagesize))" --offset="$pagesize" \
+		--shm="$tmpdir/key" > "$tmpdir/output" 2>&1 || status=$?
+	if [ "$status" -ne 1 ] || ! grep -q 'do not fit in' "$tmpdir/output"; then
+		cat "$tmpdir/output"
+		echo "Expected an error for a range past the end of the segment"
+		exit 1
+	fi
+else
+	cat "$tmpdir/output"
+	echo "Skipping the sysv segment checks"
+fi
