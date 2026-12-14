@@ -73,7 +73,7 @@ long memsize(char *s)
 {
 	char *end;
 	long length = strtoul(s,&end,0);
-	switch (toupper(*end)) {
+	switch (toupper((unsigned char)*end)) {
 	case 'G': length *= 1024;  /*FALL THROUGH*/
 	case 'M': length *= 1024;  /*FALL THROUGH*/
 	case 'K': length *= 1024; break;

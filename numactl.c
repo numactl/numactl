@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include <stdarg.h>
 #include <ctype.h>
+#include <limits.h>
 #include "numa.h"
 #include "numaif.h"
 #include "numaint.h"
@@ -477,7 +478,8 @@ static void get_short_opts(struct option *o, char *s)
 {
 	*s++ = '+';
 	while (o->name) {
-		if (isprint(o->val)) {
+		/* long only options carry a val outside the ctype range */
+		if (o->val > 0 && o->val <= UCHAR_MAX && isprint(o->val)) {
 			*s++ = o->val;
 			if (o->has_arg)
 				*s++ = ':';

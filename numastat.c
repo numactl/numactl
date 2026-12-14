@@ -680,7 +680,7 @@ static char *command_name_for_pid(int pid)
                 while (fgets(buf, SMALL_BUF_SIZE, fs)) {
                         if (strstr(buf, "Name:") == buf) {
                                 char *p = &buf[5];
-                                while (isspace(*p)) {
+                                while (isspace((unsigned char)*p)) {
                                         p++;
                                 }
                                 if (p[strlen(p) - 1] == '\n') {
@@ -886,7 +886,7 @@ static void show_info_from_system_file(char *file, int tok_offset)
                                         // Capitalize first letter and letters after '_'
                                         char *p = label;
                                         while (p) {
-                                                p[0] = toupper(p[0]);
+                                                p[0] = toupper((unsigned char)p[0]);
                                                 p = strchr(p, '_');
                                                 if (p) {
                                                         p += 1;
@@ -1166,7 +1166,7 @@ int node_and_digits(const struct dirent *dptr)
         if (*p++ != 'd') return 0;
         if (*p++ != 'e') return 0;
         do {
-                if (!isdigit(*p++)) return 0;
+                if (!isdigit((unsigned char)*p++)) return 0;
         } while (*p != '\0');
         return 1;
 }
@@ -1263,7 +1263,7 @@ static double get_huge_page_size_in_bytes(void)
         while (fgets(buf, SMALL_BUF_SIZE, fs)) {
                 if (!strncmp("Hugepagesize", buf, 12)) {
                         char *p = &buf[12];
-                        while ((!isdigit(*p)) && (p < buf + SMALL_BUF_SIZE)) {
+                        while ((!isdigit((unsigned char)*p)) && (p < buf + SMALL_BUF_SIZE)) {
                                 p++;
                         }
                         huge_page_size = strtod(p, NULL);
@@ -1280,14 +1280,14 @@ static int all_digits(char *p)
                 return 0;
         }
         while (*p != '\0') {
-                if (!isdigit(*p++)) return 0;
+                if (!isdigit((unsigned char)*p++)) return 0;
         }
         return 1;
 }
 
 static int starts_with_digit(const struct dirent *dptr)
 {
-        return (isdigit(dptr->d_name[0]));
+        return (isdigit((unsigned char)dptr->d_name[0]));
 }
 
 static void add_pid_to_list(int pid)
