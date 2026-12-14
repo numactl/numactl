@@ -103,6 +103,7 @@ static key_t sysvkey(char *name)
 void attach_sysvshm(char *name, char *opt)
 {
 	struct shmid_ds s;
+	unsigned long long segsz;
 	key_t key;
 
 	if (shmoffset > SIZE_MAX || shmlen > SIZE_MAX - shmoffset)
@@ -122,12 +123,24 @@ void attach_sysvshm(char *name, char *opt)
 			nerror("cannot create shared memory segment");
 	}
 
-	if (shmlen == 0) {
+	/*
+	 * shmat() maps the segment, not the segment plus the offset, so the
+	 * region has to end inside it: --length defaults to what is left from
+	 * the offset, and an explicit length has to fit from there. offset
+	 * plus length is then at most the segment size, which is a size_t.
+	 */
+	if (shmlen == 0 || shmoffset > 0) {
 		if (shmctl(shmfd, IPC_STAT, &s) < 0)
 			err("shmctl IPC_STAT");
-		shmlen = s.shm_segsz;
-		if (shmlen > SIZE_MAX - shmoffset)
-			complain("shared memory offset/length is out of range");
+		segsz = s.shm_segsz;
+		if (shmoffset >= segsz)
+			complain("offset %#llx is beyond the %llu byte shared memory segment",
+				shmoffset, segsz);
+		if (shmlen == 0)
+			shmlen = segsz - shmoffset;
+		else if (shmlen > segsz - shmoffset)
+			complain("offset %#llx and length %#llx do not fit in the %llu byte shared memory segment",
+				shmoffset, shmlen, segsz);
 	}
 
 	shmptr = shmat(shmfd, NULL, 0);
