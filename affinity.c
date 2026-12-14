@@ -78,7 +78,7 @@ static int
 affinity_class(struct bitmask *mask, char *cls, const char *dev)
 {
 	int ret;
-	while (isspace(*dev))
+	while (isspace((unsigned char)*dev))
 		dev++;
 	if (badchar(dev)) {
 		numa_warn(W_badchar, "Illegal characters in `%s' specification",

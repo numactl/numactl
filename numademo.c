@@ -77,7 +77,7 @@ static char *testname[] = {
 
 static void output(char *title, char *result)
 {
-	if (!isspace(delim[0]))
+	if (!isspace((unsigned char)delim[0]))
 		printf("%s%s%s\n", title,delim, result);
 	else
 		printf("%-42s%s\n", title, result);

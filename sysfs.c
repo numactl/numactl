@@ -71,9 +71,9 @@ hidden int sysfs_node_read(struct bitmask *mask, char *fmt, ...)
 
 		/* Continuation not supported by kernel yet. */
 		m = end;
-		while (isspace(*m) || *m == ',')
+		while (isspace((unsigned char)*m) || *m == ',')
 			m++;
-	} while (isdigit(*m));
+	} while (isdigit((unsigned char)*m));
 out:
 	free(p);
 	return ret;

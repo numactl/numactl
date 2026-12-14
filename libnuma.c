@@ -890,9 +890,9 @@ long long numa_node_size64(int node, long long *freep)
 		if (!s)
 			continue;
 		--s;
-		while (s > line && isspace(*s))
+		while (s > line && isspace((unsigned char)*s))
 			--s;
-		while (s > line && isdigit(*s))
+		while (s > line && isdigit((unsigned char)*s))
 			--s;
 		if (strstr(line, "MemTotal")) {
 			size = strtoull(s,&end,0) << 10;
@@ -2181,7 +2181,7 @@ __numa_parse_nodestring(const char *s, struct bitmask *allowed_nodes_ptr)
 	do {
 		unsigned long arg;
 		int i;
-		if (isalpha(*s)) {
+		if (isalpha((unsigned char)*s)) {
 			int n;
 			if (!strcmp(s,"all")) {
 				copy_bitmask_to_bitmask(allowed_nodes_ptr,
