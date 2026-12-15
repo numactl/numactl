@@ -744,6 +744,9 @@ static double update_hugepages_info(int node_ix, const char *token)
                 if ((dp->d_type != DT_DIR) || strncmp(dp->d_name, "hugepages-", 10))
                         continue;
 
+                if (strlen(dp->d_name) >= DNAME_LEN)
+                        continue;
+
                 /* Get huge pages size from d_name d_name: example hugepages-1048576kB */
                 memset(huge_dname, 0, DNAME_LEN);
                 memcpy(huge_dname, dp->d_name, strlen(dp->d_name));
@@ -752,8 +755,13 @@ static double update_hugepages_info(int node_ix, const char *token)
                 snprintf(fpath, PATH_LEN, "%s/%s/%s", top_path, huge_dname, fname);
 
                 char *pagesz_str = strtok(huge_dname, delimiters);
-                pagesz_str = strtok(NULL, pagesz_str);
-                memset(strstr(pagesz_str, "kB"), 0, 2);
+                pagesz_str = strtok(NULL, delimiters);
+                if (pagesz_str == NULL)
+                        continue;
+                char *kb_str = strstr(pagesz_str, "kB");
+                if (kb_str == NULL)
+                        continue;
+                memset(kb_str, 0, 2);
                 unsigned long hugepage_size = strtol(pagesz_str, NULL, 10);
                 hugepage_size *= KILOBYTE;
 
