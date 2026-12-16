@@ -63,7 +63,7 @@ hidden int sysfs_node_read(struct bitmask *mask, char *fmt, ...)
 			ret = -2;
 			goto out;
 		}
-		if (num >= numa_num_task_nodes()) {
+		if (num > numa_max_node()) {
 			ret = -1;
 			goto out;
 		}
