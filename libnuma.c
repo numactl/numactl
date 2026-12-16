@@ -102,10 +102,15 @@ numa_init(void)
 		return;
 
 	set_sizes();
-	/* numa_all_nodes should represent existing nodes on this system */
-        max = numa_num_configured_nodes();
-        for (i = 0; i < max && i < NUMA_NUM_NODES; i++)
-                nodemask_set_compat((nodemask_t *)&numa_all_nodes, i);
+	/* numa_all_nodes should represent existing nodes on this system.
+	   numa_num_configured_nodes() counts those nodes, it does not number
+	   them, so walk the node numbers and keep the ones that exist. */
+        max = maxconfigurednode + 1;
+        if (max > NUMA_NUM_NODES)
+                max = NUMA_NUM_NODES;
+        for (i = 0; i < max; i++)
+                if (numa_bitmask_isbitset(numa_memnode_ptr, i))
+                        nodemask_set_compat((nodemask_t *)&numa_all_nodes, i);
 	memset(&numa_no_nodes, 0, sizeof(numa_no_nodes));
 
 	/* clear errno */
@@ -2158,7 +2163,6 @@ static struct bitmask *
 __numa_parse_nodestring(const char *s, struct bitmask *allowed_nodes_ptr)
 {
 	int invert = 0, relative = 0;
-	int conf_nodes = numa_num_configured_nodes();
 	char *end;
 	struct bitmask *mask;
 
@@ -2236,11 +2240,12 @@ __numa_parse_nodestring(const char *s, struct bitmask *allowed_nodes_ptr)
 		goto err;
 	if (invert) {
 		int i;
-		for (i = 0; i < conf_nodes; i++) {
-			if (numa_bitmask_isbitset(mask, i))
-				numa_bitmask_clearbit(mask, i);
-			else
+		for (i = 0; i < allowed_nodes_ptr->size; i++) {
+			if (numa_bitmask_isbitset(allowed_nodes_ptr, i) &&
+			    !numa_bitmask_isbitset(mask, i))
 				numa_bitmask_setbit(mask, i);
+			else
+				numa_bitmask_clearbit(mask, i);
 		}
 	}
 	return mask;
@@ -2349,11 +2354,12 @@ __numa_parse_cpustring(const char *s, struct bitmask *allowed_cpus_ptr)
 	if (s[-1] != '\0')
 		goto err;
 	if (invert) {
-		for (i = 0; i < conf_cpus; i++) {
-			if (numa_bitmask_isbitset(mask, i))
-				numa_bitmask_clearbit(mask, i);
-			else
+		for (i = 0; i < allowed_cpus_ptr->size; i++) {
+			if (numa_bitmask_isbitset(allowed_cpus_ptr, i) &&
+			    !numa_bitmask_isbitset(mask, i))
 				numa_bitmask_setbit(mask, i);
+			else
+				numa_bitmask_clearbit(mask, i);
 		}
 	}
 	return mask;
