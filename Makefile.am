@@ -60,6 +60,7 @@ check_PROGRAMS = \
 	test/negative-node \
 	test/node-parse \
 	test/nodemap \
+	test/parse-invert \
 	test/pagesize \
 	test/prefered \
 	test/randmap \
@@ -115,6 +116,9 @@ test_node_parse_LDADD = libnuma.la
 test_nodemap_SOURCES = test/nodemap.c
 test_nodemap_LDADD = libnuma.la
 
+test_parse_invert_SOURCES = test/parse-invert.c
+test_parse_invert_LDADD = libnuma.la
+
 test_pagesize_SOURCES = test/pagesize.c
 test_pagesize_LDADD = libnuma.la
 
@@ -156,6 +160,7 @@ TESTS = \
 	test/move_pages \
 	test/negative-node \
 	test/nodemap \
+	test/parse-invert \
 	test/tbitmap
 
 if ENABLE_PROGRAMS
