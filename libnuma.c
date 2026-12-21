@@ -1493,6 +1493,7 @@ numa_node_to_cpus_v1(int node, unsigned long *buffer, int bufferlen)
 	char update;
 	char *line = NULL;
 	size_t len = 0;
+	ssize_t linelen = -1;
 	struct bitmask bitmask;
 	int buflen_needed;
 	unsigned long *mask;
@@ -1520,7 +1521,7 @@ numa_node_to_cpus_v1(int node, unsigned long *buffer, int bufferlen)
 
 	sprintf(fn, "/sys/devices/system/node/node%d/cpumap", node);
 	f = fopen(fn, "r");
-	if (!f || getdelim(&line, &len, '\n', f) < 1) {
+	if (!f || (linelen = getdelim(&line, &len, '\n', f)) < 1) {
 		if (numa_bitmask_isbitset(numa_nodes_ptr, node)) {
 			numa_warn(W_nosysfs2,
 			   "/sys not mounted or invalid. Assuming one node: %s",
@@ -1536,7 +1537,8 @@ numa_node_to_cpus_v1(int node, unsigned long *buffer, int bufferlen)
 	if (f)
 		fclose(f);
 
-	if (line && (numa_parse_bitmap_v1(line, mask, ncpus) < 0)) {
+	/* a failed getdelim() leaves line allocated, but unterminated */
+	if (linelen > 0 && numa_parse_bitmap_v1(line, mask, ncpus) < 0) {
 		numa_warn(W_cpumap, "Cannot parse cpumap. Assuming one node");
 		bitmask.maskp = (unsigned long *)mask;
 		bitmask.size  = buflen_needed * 8;
@@ -1590,6 +1592,7 @@ numa_node_to_cpus_v2(int node, struct bitmask *buffer)
 	FILE *f;
 	char update;
 	size_t len = 0;
+	ssize_t linelen = -1;
 	struct bitmask *mask;
 
 	if (!__atomic_load_n(&node_cpu_mask_v2, __ATOMIC_CONSUME))
@@ -1621,7 +1624,7 @@ numa_node_to_cpus_v2(int node, struct bitmask *buffer)
 	/* this is a kernel cpumask_t (see node_read_cpumap()) */
 	sprintf(fn, "/sys/devices/system/node/node%d/cpumap", node);
 	f = fopen(fn, "r");
-	if (!f || getdelim(&line, &len, '\n', f) < 1) {
+	if (!f || (linelen = getdelim(&line, &len, '\n', f)) < 1) {
 		if (numa_bitmask_isbitset(numa_nodes_ptr, node)) {
 			numa_warn(W_nosysfs2,
 			   "/sys not mounted or invalid. Assuming one node: %s",
@@ -1635,7 +1638,8 @@ numa_node_to_cpus_v2(int node, struct bitmask *buffer)
 	if (f)
 		fclose(f);
 
-	if (line && (numa_parse_bitmap_v2(line, mask) < 0)) {
+	/* a failed getdelim() leaves line allocated, but unterminated */
+	if (linelen > 0 && numa_parse_bitmap_v2(line, mask) < 0) {
 		numa_warn(W_cpumap, "Cannot parse cpumap. Assuming one node");
 		numa_bitmask_setall(mask);
 		err = -1;
