@@ -165,8 +165,11 @@ static void show_weighted_interleave_weights(void)
 			snprintf(buf, sizeof(buf),
 				"/sys/kernel/mm/mempolicy/weighted_interleave/node%d", i);
 			weight = sysfs_read(buf);
-			if (sscanf(weight, "%d", &w) == 1)
-				printf(" %d", w);
+			if (weight) {
+				if (sscanf(weight, "%d", &w) == 1)
+					printf(" %d", w);
+				free(weight);
+			}
 		}
 	}
 	printf("\n");
