@@ -569,9 +569,12 @@ int main(int ac, char **av)
 				setpolicy(MPOL_WEIGHTED_INTERLEAVE);
 			else
 				setpolicy(MPOL_INTERLEAVE);
-			if (shmfd >= 0)
-				numa_interleave_memory(shmptr, shmlen, mask);
-			else {
+			if (shmfd >= 0) {
+				if (weighted_interleave)
+					numa_weighted_interleave_memory(shmptr, shmlen, mask);
+				else
+					numa_interleave_memory(shmptr, shmlen, mask);
+			} else {
 				if (weighted_interleave)
 					numa_set_weighted_interleave_mask(mask);
 				else
