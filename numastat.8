@@ -118,14 +118,14 @@ this option, that probably means there is at least one value in the row or
 column that is actually non-zero, but rounded to zero for display.
 .SH NOTES 
 \fBnumastat\fP attempts to fold each table display so it will be conveniently
-readable on the output terminal.  Normally a terminal width of 80 characters is
-assumed.  When the \fBresize\fP command is available, \fBnumastat\fP attempts
-to dynamically determine and fine tune the output tty width from \fBresize\fP
-output.  If \fBnumastat\fP output is not to a tty, very long output lines can
-be produced, depending on how many NUMA nodes are present.  In all cases,
-output width can be explicitly specified via the \fBNUMASTAT_WIDTH\fP
-environment variable.  For example, \fBNUMASTAT_WIDTH=100  numastat\fP.  On
-systems with many NUMA nodes, \fBnumastat \-c \-z ....\fP can be very helpful
+readable on the output terminal.  When the output is a tty, \fBnumastat\fP
+asks the kernel for its width, and assumes 80 characters when the terminal
+does not report one.  If \fBnumastat\fP output is not to a tty, very long
+output lines can be produced, depending on how many NUMA nodes are present.
+In all cases, output width can be explicitly specified via the
+\fBNUMASTAT_WIDTH\fP environment variable.  For example,
+\fBNUMASTAT_WIDTH=100  numastat\fP.  On systems with many NUMA nodes,
+\fBnumastat \-c \-z ....\fP can be very helpful
 to selectively reduce the amount of displayed information.
 .SH "ENVIRONMENT VARIABLES"
 .LP

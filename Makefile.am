@@ -79,6 +79,7 @@ EXTRA_DIST += \
 	test/regress2 \
 	test/regress-io \
 	test/runltp \
+	test/screen-width \
 	test/shm-range \
 	test/shmtest
 
@@ -170,6 +171,7 @@ TESTS += \
 	test/checktopology \
 	test/numademo \
 	test/regress \
+	test/screen-width \
 	test/shm-range
 endif
 

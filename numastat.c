@@ -35,6 +35,7 @@ while also remaining strictly compatible by default with the original numastat.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include <dirent.h>
@@ -643,18 +644,10 @@ static int get_screen_width(void)
                         width = 80;
                 }
         } else if (isatty(fileno(stdout))) {
-                FILE *fs = popen("resize 2>/dev/null", "r");
-                if (fs != NULL) {
-                        char buf[72];
-                        char *columns;
-                        columns = fgets(buf, sizeof(buf), fs);
-                        pclose(fs);
-                        if (columns && strncmp(columns, "COLUMNS=", 8) == 0) {
-                                width = atoi(&columns[8]);
-                                if ((width < 1) || (width > 10000000)) {
-                                        width = 80;
-                                }
-                        }
+                struct winsize ws;
+
+                if ((ioctl(fileno(stdout), TIOCGWINSZ, &ws) == 0) && (ws.ws_col > 0)) {
+                        width = ws.ws_col;
                 }
         } else {
                 // Not a tty, so allow a really long line
