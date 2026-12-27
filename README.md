@@ -1,26 +1,36 @@
-# numactl
+# numactl and libnuma
 
 ![build test](https://github.com/numactl/numactl/workflows/Makefile%20CI/badge.svg)
 
-Simple NUMA policy support. It consists of a numactl program to run other
+Simple Linux NUMA policy support. It consists of a numactl program to run other
 programs with a specific NUMA policy and a libnuma shared library ("NUMA API")
 to set NUMA policy in applications.
 
-The libnuma binary interface is supposed to stay binary compatible.
-
-Incompatible changes will use new symbol version numbers.
+NUMA policy is used to set memory and CPU affinity for Linux programs on systems
+with multiple NUMA nodes.
 
 In addition there are various test and utility programs, like `numastat` to
-display NUMA allocation statistics and `memhog`.
+display NUMA allocation statistics and `memhog` to test NUMA allocation.
 
-In `test/` there is a small regression test suite.
+The libnuma binary interface is binary compatible.  Incompatible changes will use new
+symbol version numbers.
 
-Note that `regress` assumes an unloaded machine with memory free on each node.
-Otherwise you will get spurious failures in the non-strict policies (preferred,
-interleave.)
+# How to build and install
 
-See the manpages [`numactl.8`](https://linux.die.net/man/8/numactl) and
-[`numa.3`](https://linux.die.net/man/3/numa) for details.
+The easiest way is to install the package from your distribution.
+
+Otherwise:
+
+    git clone https://github.com/numactl/numactl
+    cd numactl
+    ./autogen.sh
+    make -j $(nproc)
+    sudo make install
+
+# Testing
+
+Run ``make check`` to run the test suite. It requires a system with at least
+two numa nodes and it should be unloaded.
 
 # License, Copyrights, Acknowledgements
 
@@ -40,8 +50,9 @@ Brundage.
 
 Version 2.0.10-rc2: (C)2014 SGI
 
-Author:
-Andi Kleen, SUSE Labs
+# Authors
+
+Andi Kleen
 
 Version 2.0.0 by Cliff Wickman (`cpw@sgi.com`), Christoph Lameter
 (`clameter@sgi.com`) and Lee Schermerhorn (`lee.schermerhorn@hp.com`).
