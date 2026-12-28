@@ -1271,7 +1271,7 @@ static double get_huge_page_size_in_bytes(void)
         while (fgets(buf, SMALL_BUF_SIZE, fs)) {
                 if (!strncmp("Hugepagesize", buf, 12)) {
                         char *p = &buf[12];
-                        while ((!isdigit((unsigned char)*p)) && (p < buf + SMALL_BUF_SIZE)) {
+                        while ((*p != '\0') && (!isdigit((unsigned char)*p))) {
                                 p++;
                         }
                         huge_page_size = strtod(p, NULL);
