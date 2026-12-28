@@ -492,16 +492,6 @@ static void get_short_opts(struct option *o, char *s)
 	*s = '\0';
 }
 
-static void check_shmbeyond(char *msg)
-{
-	if (shmoffset >= shmlen) {
-		fprintf(stderr,
-		"numactl: region offset %#llx beyond its length %#llx at %s\n",
-				shmoffset, shmlen, msg);
-		exit(1);
-	}
-}
-
 static struct bitmask *numactl_parse_nodestring(char *s, int flag)
 {
 	static char *last;
@@ -750,7 +740,6 @@ int main(int ac, char **av)
 
 		case 'T': /* --touch */
 			needshm("--touch");
-			check_shmbeyond("--touch");
 			numa_police_memory(shmptr, shmlen);
 			break;
 
@@ -758,7 +747,6 @@ int main(int ac, char **av)
 			needshm("--verify");
 			if (set_policy < 0)
 				complain("Need a policy first to verify");
-			check_shmbeyond("--verify");
 			numa_police_memory(shmptr, shmlen);
 			if (!mask)
 				complain("Need a mask to verify");
