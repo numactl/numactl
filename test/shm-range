@@ -41,9 +41,14 @@ test ! -e "$tmpdir/missing"
 range_error --file 4096 9223372036854775807
 test ! -e "$tmpdir/region"
 
-# A normal file range, including its offset, still works.
+# A normal file range, including its offset, still works, also when offset >= length.
 pagesize=$(getconf PAGESIZE)
 "$numactl" --length="$((2 * pagesize))" --offset="$pagesize" \
+	--file "$tmpdir/region" --touch
+test "$(wc -c < "$tmpdir/region")" -eq "$((3 * pagesize))"
+"$numactl" --length="$pagesize" --offset="$pagesize" \
+	--file "$tmpdir/region" --touch
+"$numactl" --length="$pagesize" --offset="$((2 * pagesize))" \
 	--file "$tmpdir/region" --touch
 test "$(wc -c < "$tmpdir/region")" -eq "$((3 * pagesize))"
 
@@ -66,6 +71,14 @@ if "$numactl" --length="$((4 * pagesize))" --shm="$tmpdir/key" \
 	# Without --length the range is the remaining length from the offset,
 	# so touching it stays inside the four pages of the segment.
 	"$numactl" --offset="$pagesize" --shm="$tmpdir/key" --touch
+	"$numactl" --offset="$((2 * pagesize))" --shm="$tmpdir/key" --touch
+	"$numactl" --length="$pagesize" --offset="$((2 * pagesize))" \
+		--shm="$tmpdir/key" --touch
+	if "$numactl" --length="$pagesize" --shm="$tmpdir/key" \
+			--membind=all --verify > "$tmpdir/output" 2>&1; then
+		"$numactl" --length="$pagesize" --offset="$((2 * pagesize))" \
+			--shm="$tmpdir/key" --membind=all --verify
+	fi
 
 	# An explicit length has to fit from the offset as well.
 	status=0
