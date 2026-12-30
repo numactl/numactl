@@ -1,0 +1,56 @@
+#!/bin/sh
+# numastat takes the output width from the terminal, not from a program that
+# happens to come first on PATH.
+
+set -eu
+testdir=$(dirname "$0")
+: ${srcdir:=${testdir}/..}
+: ${builddir:=${srcdir}}
+numastat=${builddir}/numastat
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/numactl-screen-width.XXXXXX")
+trap 'rm -rf "$tmpdir"' 0
+trap 'exit 1' 1 2 15
+
+# The width is only taken from the terminal when stdout is one, so the run
+# needs a pseudo terminal. script(1) spells its arguments two ways, and in a
+# session without a controlling terminal it cannot provide one at all.
+form=none
+if script -q -c 'test -t 1 && echo ok' /dev/null 2>/dev/null | grep -q ok; then
+	form=posix
+elif script -q /dev/null /bin/sh -c 'test -t 1 && echo ok' 2>/dev/null | grep -q ok; then
+	form=bsd
+fi
+if [ "$form" = none ]; then
+	echo "Skipping, no pseudo terminal available for the output"
+	exit 77
+fi
+
+run_on_terminal()
+{
+	if [ "$form" = posix ]; then
+		script -q -c "$1" /dev/null
+	else
+		script -q /dev/null /bin/sh -c "$1"
+	fi
+}
+
+mkdir "$tmpdir/bin"
+cat > "$tmpdir/bin/resize" <<EOF
+#!/bin/sh
+: > "$tmpdir/ran"
+echo "COLUMNS=200;"
+EOF
+chmod +x "$tmpdir/bin/resize"
+
+unset NUMASTAT_WIDTH
+PATH="$tmpdir/bin:$PATH"
+export PATH
+
+run_on_terminal "\"$numastat\"" > "$tmpdir/output" 2>&1 || true
+
+if [ -e "$tmpdir/ran" ]; then
+	cat "$tmpdir/output"
+	echo "numastat ran resize from PATH to size its output"
+	exit 1
+fi
